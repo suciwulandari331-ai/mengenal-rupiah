@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Edukasi: Pahlawan & Rupiah Kertas</title>
+    <!-- Google Fonts: Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS for modern rapid styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        indonesia: {
+                            red: '#E01E2E',
+                            darkred: '#B0121E',
+                            gold: '#FFD700',
+                            golddark: '#CCAC00',
+                            cream: '#FFF9F3',
+                            slate: '#1E293B',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Keyframe Animations */
+        @keyframes bounce-slow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 5px rgba(224, 30, 46, 0.2); }
+            50% { box-shadow: 0 0 20px rgba(224, 30, 46, 0.6); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        @keyframes success-pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+        .animate-bounce-slow {
+            animation: bounce-slow 3s infinite ease-in-out;
+        }
+        .animate-pulse-glow {
+            animation: pulse-glow 2s infinite ease-in-out;
+        }
+        .shake-animation {
+            animation: shake 0.4s ease-in-out;
+        }
+        .success-animation {
+            animation: success-pop 0.5s ease-in-out;
+        }
+        
+        /* Grid background pattern */
+        .bg-grid-pattern {
+            background-size: 40px 40px;
+            background-image: linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FFF9F3;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #E01E2E;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-indonesia-cream bg-grid-pattern min-h-screen flex flex-col justify-between overflow-x-hidden text-indonesia-slate">
+
+    <!-- CANVAS BACKGROUND FOR CONFETTI -->
+    <canvas id="confetti-canvas" class="fixed top-0 left-0 w-full h-full pointer-events-none z-50"></canvas>
+
+    <!-- HEADER / NAVIGATION -->
+    <header class="bg-gradient-to-r from-indonesia-red to-indonesia-darkred text-white py-4 px-6 shadow-md border-b-4 border-indonesia-gold sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <span class="text-2xl">🇮🇩</span>
+                <div>
+                    <h1 class="text-sm md:text-xl font-extrabold tracking-wider">RUPIAH HERO MATCH</h1>
+                    <p class="text-[10px] md:text-xs text-red-100 font-medium">Cintai Pahlawan, Kenali Rupiahmu!</p>
+                </div>
+            </div>
+            <!-- Progress Status di Header -->
+            <div id="header-stats" class="hidden flex items-center space-x-4">
+                <div class="bg-black/30 rounded-full px-3 py-1 text-xs md:text-sm font-semibold flex items-center space-x-1 border border-white/20">
+                    <span>⏱️</span>
+                    <span id="header-timer">120s</span>
+                </div>
+                <div class="bg-indonesia-gold text-indonesia-slate rounded-full px-3 py-1 text-xs md:text-sm font-bold flex items-center space-x-1 shadow-sm">
+                    <span>🏆</span>
+                    <span id="header-score">0/7</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN INTERACTIVE CONTAINER -->
+    <main class="flex-grow flex items-center justify-center p-4 md:p-8 max-w-6xl w-full mx-auto">
+        
+        <!-- SPLASH SCREEN / HALAMAN UTAMA -->
+        <section id="screen-splash" class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border-2 border-red-100 overflow-hidden transition-all duration-300">
+            <div class="bg-gradient-to-b from-indonesia-red to-indonesia-darkred p-8 text-center text-white relative">
+                <!-- Decorative Elements -->
+                <div class="absolute top-2 left-4 text-3xl opacity-25">⭐</div>
+                <div class="absolute top-6 right-6 text-4xl opacity-25">⭐</div>
+                <div class="absolute bottom-2 left-10 text-2xl opacity-25">⭐</div>
+                
+                <div class="w-24 h-24 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg border-4 border-indonesia-gold animate-bounce-slow">
+                    <!-- SVG Garuda Silhouette or Medal -->
+                    <svg class="w-16 h-16 text-indonesia-red" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2C11.5 2 11 2.5 11 3V5.1C7.5 5.6 4.7 8.3 4.1 11.8L2.1 12.5C1.6 12.7 1.4 13.3 1.6 13.8L3.1 18.3C3.3 18.8 3.9 19 4.4 18.8L6.4 18.1C7.6 20.5 10 22 12.7 22C16.8 22 20.1 18.7 20.1 14.6C20.1 10.5 16.8 7.2 12.7 7.2V3C12.7 2.5 12.2 2 12.7 2 M12.7 9.2C15.5 9.2 17.8 11.5 17.8 14.3C17.8 17.1 15.5 19.4 12.7 19.4C10.7 19.4 9 18.2 8.2 16.5L13.8 14.6C14.3 14.4 14.5 13.8 14.3 13.3L13.1 9.7C13 9.4 12.6 9.2 12.3 9.2Z"/>
+                    </svg>
+                </div>
+                <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight mb-2">MENJODOHKAN</h2>
+                <h3 class="text-xl md:text-2xl font-bold text-indonesia-gold mb-2">Pahlawan & Rupiah Kertas</h3>
+                <p class="text-xs md:text-sm text-red-100 max-w-md mx-auto">Game edukasi interaktif mengenal pahlawan nasional Republik Indonesia yang diabadikan pada pecahan uang kertas Rupiah tahun emisi terbaru.</p>
+            </div>
+            
+            <div class="p-8">
+                <div class="bg-indonesia-cream rounded-2xl p-6 border border-red-100 mb-6">
+                    <h4 class="font-bold text-indonesia-red text-base mb-3 flex items-center">
+                        <span class="mr-2">💡</span> CARA BERMAIN:
+                    </h4>
+                    <ul class="space-y-3 text-xs md:text-sm text-slate-600">
+                        <li class="flex items-start">
+                            <span class="bg-indonesia-red text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold mr-3 mt-0.5 shrink-0">1</span>
+                            <span>Pilih salah satu <strong>Kartu Pahlawan</strong> di kolom kiri dengan mengekliknya.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="bg-indonesia-red text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold mr-3 mt-0.5 shrink-0">2</span>
+                            <span>Kemudian, cari dan klik <strong>Pecahan Uang Rupiah</strong> yang sesuai di kolom kanan.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="bg-indonesia-red text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold mr-3 mt-0.5 shrink-0">3</span>
+                            <span>Jika benar, kartu akan terkunci secara permanen dan berwarna hijau. Jika salah, kartu akan bergetar merah dan kamu bisa mencoba lagi!</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="bg-indonesia-red text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold mr-3 mt-0.5 shrink-0">4</span>
+                            <span>Selesaikan semua pasangan sebelum waktu <strong>120 detik</strong> habis!</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <button id="btn-start" class="w-full bg-gradient-to-r from-indonesia-red to-indonesia-darkred hover:from-red-600 hover:to-red-800 text-white font-extrabold text-lg py-4 px-6 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 active:translate-y-0 flex items-center justify-center space-x-2 border-b-4 border-red-800">
+                    <span>MULAI PETUALANGAN</span>
+                    <span class="text-xl">🚀</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- GAMEPLAY SCREEN -->
+        <section id="screen-game" class="hidden w-full flex flex-col space-y-6">
+            <!-- Game Info Panel (Mobile Friendly) -->
+            <div class="grid grid-cols-3 gap-3 bg-white p-4 rounded-2xl shadow-md border border-red-50 text-center">
+                <div class="flex flex-col justify-center">
+                    <span class="text-[10px] md:text-xs font-bold text-slate-400 tracking-wider">SISA WAKTU</span>
+                    <span id="game-timer" class="text-xl md:text-3xl font-extrabold text-indonesia-red">120s</span>
+                </div>
+                <div class="border-x border-slate-100 flex flex-col justify-center">
+                    <span class="text-[10px] md:text-xs font-bold text-slate-400 tracking-wider">SKOR SEKARANG</span>
+                    <span id="game-score" class="text-xl md:text-3xl font-extrabold text-indonesia-slate">0 <span class="text-sm text-slate-400 font-normal">/ 7</span></span>
+                </div>
+                <div class="flex flex-col justify-center">
+                    <span class="text-[10px] md:text-xs font-bold text-slate-400 tracking-wider">AKURASI</span>
+                    <span id="game-accuracy" class="text-xl md:text-3xl font-extrabold text-indonesia-golddark">100%</span>
+                </div>
+            </div>
+
+            <!-- Matchmaking Board -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+                
+                <!-- COLUMN LEFT: HEROES -->
+                <div class="bg-white/80 backdrop-blur p-4 md:p-6 rounded-3xl shadow-xl border border-red-100 flex flex-col">
+                    <div class="flex items-center justify-between mb-4 pb-2 border-b-2 border-red-50">
+                        <h3 class="font-extrabold text-base md:text-lg text-indonesia-red flex items-center">
+                            <span class="mr-2">👤</span> PAHLAWAN NASIONAL
+                        </h3>
+                        <span class="bg-red-50 text-indonesia-red px-2.5 py-0.5 rounded-full text-xs font-bold">Kolom A</span>
+                    </div>
+                    <div id="container-heroes" class="grid grid-cols-1 gap-3 flex-grow">
+                        <!-- Hero cards will be injected dynamically here -->
+                    </div>
+                </div>
+
+                <!-- COLUMN RIGHT: BANKNOTES -->
+                <div class="bg-white/80 backdrop-blur p-4 md:p-6 rounded-3xl shadow-xl border border-red-100 flex flex-col">
+                    <div class="flex items-center justify-between mb-4 pb-2 border-b-2 border-red-50">
+                        <h3 class="font-extrabold text-base md:text-lg text-indonesia-red flex items-center">
+                            <span class="mr-2">💵</span> PECAHAN RUPIAH EMISI 2022
+                        </h3>
+                        <span class="bg-red-50 text-indonesia-red px-2.5 py-0.5 rounded-full text-xs font-bold">Kolom B</span>
+                    </div>
+                    <div id="container-banknotes" class="grid grid-cols-1 gap-3 flex-grow">
+                        <!-- Banknote cards will be injected dynamically here -->
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SCREEN RESULT (VICTORY / GAME OVER) -->
+        <section id="screen-result" class="hidden w-full max-w-xl bg-white rounded-3xl shadow-2xl border-2 border-red-100 overflow-hidden transition-all duration-300">
+            <div id="result-header" class="p-8 text-center text-white relative">
+                <!-- Sparkle graphics -->
+                <div class="absolute top-4 left-6 text-3xl opacity-30 animate-pulse-glow">✨</div>
+                <div class="absolute top-8 right-8 text-4xl opacity-30 animate-pulse-glow">✨</div>
+                
+                <div id="result-icon-container" class="w-24 h-24 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg border-4 border-indonesia-gold">
+                    <span id="result-emoji" class="text-5xl">🏆</span>
+                </div>
+                <h2 id="result-title" class="text-3xl font-extrabold tracking-tight mb-1">LUAR BIASA!</h2>
+                <p id="result-subtitle" class="text-sm text-red-100">Kamu adalah Patriot Rupiah Sejati!</p>
+            </div>
+
+            <div class="p-8">
+                <div class="space-y-4 mb-8">
+                    <!-- Stat 1: Time Spent -->
+                    <div class="flex items-center justify-between bg-indonesia-cream p-4 rounded-xl border border-red-50">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-2xl">⏳</span>
+                            <span class="font-bold text-slate-600 text-sm">Waktu Penyelesaian</span>
+                        </div>
+                        <span id="result-time" class="font-extrabold text-lg text-indonesia-red">45 Detik</span>
+                    </div>
+
+                    <!-- Stat 2: Accuracy -->
+                    <div class="flex items-center justify-between bg-indonesia-cream p-4 rounded-xl border border-red-50">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-2xl">🎯</span>
+                            <span class="font-bold text-slate-600 text-sm">Akurasi Jawaban</span>
+                        </div>
+                        <span id="result-accuracy" class="font-extrabold text-lg text-green-600">92%</span>
+                    </div>
+
+                    <!-- Stat 3: Total Errors -->
+                    <div class="flex items-center justify-between bg-indonesia-cream p-4 rounded-xl border border-red-50">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-2xl">❌</span>
+                            <span class="font-bold text-slate-600 text-sm">Kesalahan</span>
+                        </div>
+                        <span id="result-errors" class="font-extrabold text-lg text-slate-700">2 Kali</span>
+                    </div>
+
+                    <!-- Fun educational fact box -->
+                    <div class="bg-yellow-50 border-l-4 border-indonesia-gold p-4 rounded-r-xl">
+                        <p class="text-xs font-bold text-yellow-800 uppercase tracking-wider mb-1">Tahukah Kamu?</p>
+                        <p id="result-fact" class="text-xs text-yellow-900 leading-relaxed">Pecahan Rupiah Kertas tahun emisi terbaru dilengkapi dengan fitur pengaman canggih dan desain benang pengaman yang tampak menyatu.</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <button id="btn-replay" class="flex-1 bg-gradient-to-r from-indonesia-red to-indonesia-darkred hover:from-red-600 hover:to-red-800 text-white font-extrabold py-4 px-6 rounded-2xl shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center space-x-2">
+                        <span>Main Lagi</span>
+                        <span>🔄</span>
+                    </button>
+                    <button id="btn-share" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-4 px-6 rounded-2xl border border-slate-200 transition-all duration-300 flex items-center justify-center space-x-2">
+                        <span>Salin Skor</span>
+                        <span>📋</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 text-slate-400 py-4 text-center text-[10px] md:text-xs border-t border-slate-800 mt-auto">
+        <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-2">
+            <p>© 2026 Game Edukasi Interaktif • Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi RI</p>
+            <p class="flex items-center gap-1">
+                Made with <span class="text-indonesia-red">❤️</span> as a Senior Web Developer & Instructional Designer
+            </p>
+        </div>
+    </footer>
+
+    <!-- SUCCESS / NOTIFICATION POPUP (No Native Alert Guard) -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl flex items-center space-x-3 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none z-50">
+        <span id="toast-icon">🎯</span>
+        <span id="toast-text" class="text-xs md:text-sm font-semibold">Tautan berhasil disalin ke papan klip!</span>
+    </div>
+
+    <!-- GAME LOGIC -->
+    <script>
+        // Web Audio API Sound Synthesizer (No external file dependency)
+        const AudioSynth = {
+            ctx: null,
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            },
+            playClick() {
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(300, this.ctx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.1, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.1);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.1);
+            },
+            playSuccess() {
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(523.25, this.ctx.currentTime); // C5
+                osc.frequency.setValueAtTime(659.25, this.ctx.currentTime + 0.08); // E5
+                osc.frequency.setValueAtTime(783.99, this.ctx.currentTime + 0.16); // G5
+                osc.frequency.setValueAtTime(1046.50, this.ctx.currentTime + 0.24); // C6
+                gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.4);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.45);
+            },
+            playFail() {
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, this.ctx.currentTime);
+                osc.frequency.linearRampToValueAtTime(100, this.ctx.currentTime + 0.25);
+                gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.25);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.25);
+            },
+            playVictory() {
+                this.init();
+                const now = this.ctx.currentTime;
+                const playNote = (freq, start, duration) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + start);
+                    gain.gain.setValueAtTime(0.15, now + start);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + start + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + start);
+                    osc.stop(now + start + duration);
+                };
+                playNote(523.25, 0, 0.15); // C5
+                playNote(659.25, 0.15, 0.15); // E5
+                playNote(783.99, 0.3, 0.15); // G5
+                playNote(1046.50, 0.45, 0.4); // C6
+            },
+            playLoss() {
+                this.init();
+                const now = this.ctx.currentTime;
+                const playNote = (freq, start, duration) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(freq, now + start);
+                    gain.gain.setValueAtTime(0.15, now + start);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + start + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + start);
+                    osc.stop(now + start + duration);
+                };
+                playNote(220.00, 0, 0.2); // A3
+                playNote(207.65, 0.2, 0.2); // Ab3
+                playNote(196.00, 0.4, 0.4); // G3
+            }
+        };
+
+        // Data Pasangan Pahlawan dan Rupiah Kertas (Tahun Emisi 2022)
+        const gameData = [
+            {
+                id: 1,
+                heroName: "Ir. Soekarno & Drs. Mohammad Hatta",
+                heroDesc: "Bapak Proklamator & Presiden/Wapres Pertama RI",
+                nominal: "Rp 100.000",
+                nominalDesc: "Pecahan Terbesar Rupiah Kertas Merah",
+                color: "from-red-100 to-red-200 border-red-300 text-red-800",
+                badgeBg: "bg-red-500",
+                // Inline SVG Custom Ilustrasi Pahlawan & Uang Kertas agar responsive tanpa bergantung eksternal
+                heroSvg: `<svg viewBox="0 0 100 100" class="w-14 h-14 rounded-full bg-red-100 p-1 border-2 border-red-400">
+                    <circle cx="50" cy="55" r="45" fill="#fecaca" />
+                    <circle cx="35" cy="40" r="12" fill="#e11d48" />
+                    <circle cx="65" cy="40" r="12" fill="#e11d48" />
+                    <path d="M15 85 C 20 50, 80 50, 85 85 Z" fill="#b91c1c" />
+                    <rect x="42" y="25" width="16" height="10" rx="3" fill="#991b1b" />
+                    <text x="50" y="90" font-size="9" font-weight="bold" fill="white" text-anchor="middle">RI 1 & 2</text>
+                </svg>`,
+                banknoteSvg: `<svg viewBox="0 0 140 70" class="w-full h-full rounded border-2 border-red-300 bg-red-50">
+                    <rect x="2" y="2" width="136" height="66" rx="4" fill="#fee2e2" />
+                    <rect x="5" y="5" width="130" height="60" rx="3" fill="none" stroke="#ef4444" stroke-width="1.5" />
+                    <circle cx="35" cy="35" r="18" fill="#fca5a5" />
+                    <text x="35" y="40" font-size="8" font-weight="bold" fill="#b91c1c" text-anchor="middle">SOEKARNO-HATTA</text>
+                    <text x="125" y="22" font-size="12" font-weight="900" fill="#b91c1c" text-anchor="end">100k</text>
+                    <rect x="80" y="40" width="45" height="15" rx="2" fill="#ef4444" opacity="0.8" />
+                    <text x="102.5" y="51" font-size="8" font-weight="bold" fill="white" text-anchor="middle">Rp 100.000</text>
+                </svg>`
+            },
+            {
+                id: 2,
+                heroName: "Ir. H. Djuanda Kartawidjaja",
+                heroDesc: "Pencetus Deklarasi Djuanda (Laut Teritorial RI)",
+                nominal: "Rp 50.000",
+                nominalDesc: "Pecahan Menengah-Tinggi Rupiah Biru",
+                color: "from-blue-100 to-blue-200 border-blue-300 text-blue-800",
+                badgeBg: "bg-blue-500",
+                heroSvg: `<svg viewBox="0 0 100 100" class="w-14 h-14 rounded-full bg-blue-100 p-1 border-2 border-blue-400">
+                    <circle cx="50" cy="55" r="45" fill="#dbeafe" />
+                    <circle cx="50" cy="40" r="15" fill="#2563eb" />
+                    <path d="M15 85 C 20 50, 80 50, 85 85 Z" fill="#1d4ed8" />
+                    <path d="M40 20 L60 20 L50 10 Z" fill="#1e40af" />
+                    <text x="50" y="90" font-size="9" font-weight="bold" fill="white" text-anchor="middle">DJUANDA</text>
+                </svg>`,
+                banknoteSvg: `<svg viewBox="0 0 140 70" class="w-full h-full rounded border-2 border-blue-300 bg-blue-50">
+                    <rect x="2" y="2" width="136" height="66" rx="4" fill="#dbeafe" />
+                    <rect x="5" y="5" width="130" height="60" rx="3" fill="none" stroke="#3b82f6" stroke-width="1.5" />
+                    <circle cx="35" cy="35" r="18" fill="#93c5fd" />
+                    <text x="35" y="40" font-size="8" font-weight="bold" fill="#1d4ed8" text-anchor="middle">IR. DJUANDA</text>
+                    <text x="125" y="22" font-size="12" font-weight="900" fill="#1d4ed8" text-anchor="end">50k</text>
+                    <rect x="80" y="40" width="45" height="15" rx="2" fill="#3b82f6" opacity="0.8" />
+                    <text x="102.5" y="51" font-size="8" font-weight="bold" fill="white" text-anchor="middle">Rp 50.000</text>
+                </svg>`
+            },
+            {
+                id: 3,
+                heroName: "Dr. G.S.S.J. Ratulangi",
+                heroDesc: "Sam Ratulangi, Pahlawan Pemikir & Gubernur Sulut Pertama",
+                nominal: "Rp 20.000",
+                nominalDesc: "Pecahan Rupiah Kertas Hijau",
+                color: "from-green-100 to-green-200 border-green-300 text-green-800",
+                badgeBg: "bg-green-500",
+                heroSvg: `<svg viewBox="0 0 100 100" class="w-14 h-14 rounded-full bg-green-100 p-1 border-2 border-green-400">
+                    <circle cx="50" cy="55" r="45" fill="#dcfce7" />
+                    <circle cx="50" cy="40" r="15" fill="#16a34a" />
+                    <path d="M15 85 C 20 50, 80 50, 85 85 Z" fill="#15803d" />
+                    <circle cx="50" cy="38" r="4" fill="#f59e0b" />
+                    <text x="50" y="90" font-size="9" font-weight="bold" fill="white" text-anchor="middle">S. RATULANGI</text>
+                </svg>`,
+                banknoteSvg: `<svg viewBox="0 0 140 70" class="w-full h-full rounded border-2 border-green-300 bg-green-50">
+                    <rect x="2" y="2" width="136" height="66" rx="4" fill="#dcfce7" />
+                    <rect x="5" y="5" width="130" height="60" rx="3" fill="none" stroke="#22c55e" stroke-width="1.5" />
+                    <circle cx="35" cy="35" r="18" fill="#86efac" />
+                    <text x="35" y="40" font-size="8" font-weight="bold" fill="#15803d" text-anchor="middle">SAM RATULANGI</text>
+                    <text x="125" y="22" font-size="12" font-weight="900" fill="#15803d" text-anchor="end">20k</text>
+                    <rect x="80" y="40" width="45" height="15" rx="2" fill="#22c55e" opacity="0.8" />
+                    <text x="102.5" y="51" font-size="8" font-weight="bold" fill="white" text-anchor="middle">Rp 20.000</text>
+                </svg>`
+            },
+            {
+                id: 4,
+                heroName: "Frans Kaisiepo",
+                heroDesc: "Pahlawan Kemerdekaan dari Papua & Gubernur Papua Pertama",
+                nominal: "Rp 10.000",
+                nominalDesc: "Pecahan Rupiah Kertas Ungu",
+                color: "from-purple-100 to-purple-200 border-purple-300 text-purple-800",
+                badgeBg: "bg-purple-500",
+                heroSvg: `<svg viewBox="0 0 100 100" class="w-14 h-14 rounded-full bg-purple-100 p-1 border-2 border-purple-400">
+                    <circle cx="50" cy="55" r="45" fill="#f3e8ff" />
+                    <circle cx="50" cy="40" r="15" fill="#9333ea" />
+                    <path d="M15 85 C 20 50, 80 50, 85 85 Z" fill="#7e22ce" />
+                    <path d="M35 15 Q 50 5 65 15" stroke="#9333ea" stroke-width="4" fill="none" />
+                    <text x="50" y="90" font-size="9" font-weight="bold" fill="white" text-anchor="middle">F. KAISIEPO</text>
+                </svg>`,
+                banknoteSvg: `<svg viewBox="0 0 140 70" class="w-full h-full rounded border-2 border-purple-300 bg-purple-50">
+                    <rect x="2" y="2" width="136" height="66" rx="4" fill="#f3e8ff" />
+                    <rect x="5" y="5" width="130" height="60" rx="3" fill="none" stroke="#a855f7" stroke-width="1.5" />
+                    <circle cx="35" cy="35" r="18" fill="#d8b4fe" />
+                    <text x="35" y="40" font-size="7" font-weight="bold" fill="#7e22ce" text-anchor="middle">FRANS KAISIEPO</text>
+                    <text x="125" y="22" font-size="12" font-weight="900" fill="#7e22ce" text-anchor="end">10k</text>
+                    <rect x="80" y="40" width="45" height="15" rx="2" fill="#a855f7" opacity="0.8" />
+                    <text x="102.5" y="51" font-size="8" font-weight="bold" fill="white" text-anchor="middle">Rp 10.000</text>
+                </svg>`
+            },
+            {
+                id: 5,
+                heroName: "Dr. K.H. Idham Chalid",
+                heroDesc: "Tokoh Besar Nahdlatul Ulama & Mantan Wakil Perdana Menteri",
+                nominal: "Rp 5.000",
+                nominalDesc: "Pecahan Rupiah Kertas Cokelat/Kuning",
+                color: "from-amber-100 to-amber-200 border-amber-300 text-amber-800",
+                badgeBg: "bg-amber-500",
+                heroSvg: `<svg viewBox="0 0 100 100" class="w-14 h-14 rounded-full bg-amber-100 p-1 border-2 border-amber-400">
+                    <circle cx="50" cy="55" r="45" fill="#fef3c7" />
+                    <circle cx="50" cy="42" r="13" fill="#d97706" />
+                    <path d="M15 85 C 20 50, 80 50, 85 85 Z" fill="#b45309" />
+                    <rect x="35" y="15" width="30" height="8" rx="2" fill="#78350f" />
+                    <text x="50" y="90" font-size="9" font-weight="bold" fill="white" text-anchor="middle">IDHAM CHALID</text>
+                </svg>`,
+                banknoteSvg: `<svg viewBox="0 0 140 70" class="w-full h-full rounded border-2 border-amber-300 bg-amber-50">
+                    <rect x="2" y="2" width="136" height="66" rx="4" fill="#fef3c7" />
+                    <rect x="5" y="5" width="130" height="60" rx="3" fill="none" stroke="#f59e0b" stroke-width="1.5" />
+                    <circle cx="35" cy="35" r="18" fill="#fde68a" />
+                    <text x="35" y="40" font-size="7" font-weight="bold" fill="#b45309" text-anchor="middle">KH. IDHAM CHALID</text>
+                    <text x="125" y="22" font-size="12" font-weight="900" fill="#b45309" text-anchor="end">5k</text>
+                    <rect x="80" y="40" width="45" height="15" rx="2" fill="#f59e0b" opacity="0.8" />
+                    <text x="102.5" y="51" font-size="8" font-weight="bold" fill="white" text-anchor="middle">Rp 5.000</text>
+                </svg>`
+            },
+            {
+                id: 6,
+                heroName: "Mohammad Hoesni Thamrin",
+                heroDesc: "Tokoh Pergerakan Nasional Betawi & Anggota Volksraad",
+                nominal: "Rp 2.000",
+                nominalDesc: "Pecahan Rupiah Kertas Abu-Abu",
+                color: "from-slate-100 to-slate-200 border-slate-300 text-slate-800",
+                badgeBg: "bg-slate-500",
+                heroSvg: `<svg viewBox="0 0 100 100" class="w-14 h-14 rounded-full bg-slate-100 p-1 border-2 border-slate-400">
+                    <circle cx="50" cy="55" r="45" fill="#f1f5f9" />
+                    <circle cx="50" cy="40" r="15" fill="#475569" />
+                    <path d="M15 85 C 20 50, 80 50, 85 85 Z" fill="#334155" />
+                    <rect x="44" y="25" width="12" height="10" fill="#1e293b" />
+                    <text x="50" y="90" font-size="9" font-weight="bold" fill="white" text-anchor="middle">M. H. THAMRIN</text>
+                </svg>`,
+                banknoteSvg: `<svg viewBox="0 0 140 70" class="w-full h-full rounded border-2 border-slate-300 bg-slate-50">
+                    <rect x="2" y="2" width="136" height="66" rx="4" fill="#e2e8f0" />
+                    <rect x="5" y="5" width="130" height="60" rx="3" fill="none" stroke="#94a3b8" stroke-width="1.5" />
+                    <circle cx="35" cy="35" r="18" fill="#cbd5e1" />
+                    <text x="35" y="40" font-size="8" font-weight="bold" fill="#334155" text-anchor="middle">MH. THAMRIN</text>
+                    <text x="125" y="22" font-size="12" font-weight="900" fill="#334155" text-anchor="end">2k</text>
+                    <rect x="80" y="40" width="45" height="15" rx="2" fill="#94a3b8" opacity="0.8" />
+                    <text x="102.5" y="51" font-size="8" font-weight="bold" fill="white" text-anchor="middle">Rp 2.000</text>
+                </svg>`
+            },
+            {
+                id: 7,
+                heroName: "Tjut Meutia",
+                heroDesc: "Pahlawan Wanita Pemberani dari Aceh melawan Kolonial Belanda",
+                nominal: "Rp 1.000",
+                nominalDesc: "Pecahan Rupiah Kertas Terkecil Hijau Daun/Abu",
+                color: "from-teal-100 to-teal-200 border-teal-300 text-teal-800",
+                badgeBg: "bg-teal-500",
+                heroSvg: `<svg viewBox="0 0 100 100" class="w-14 h-14 rounded-full bg-teal-100 p-1 border-2 border-teal-400">
+                    <circle cx="50" cy="55" r="45" fill="#ccfbf1" />
+                    <circle cx="50" cy="40" r="14" fill="#0d9488" />
+                    <path d="M15 85 C 20 50, 80 50, 85 85 Z" fill="#0f766e" />
+                    <path d="M50 15 Q 62 18 50 30" stroke="#0d9488" stroke-width="3" fill="none" />
+                    <text x="50" y="90" font-size="9" font-weight="bold" fill="white" text-anchor="middle">TJUT MEUTIA</text>
+                </svg>`,
+                banknoteSvg: `<svg viewBox="0 0 140 70" class="w-full h-full rounded border-2 border-teal-300 bg-teal-50">
+                    <rect x="2" y="2" width="136" height="66" rx="4" fill="#ccfbf1" />
+                    <rect x="5" y="5" width="130" height="60" rx="3" fill="none" stroke="#0f766e" stroke-width="1.5" />
+                    <circle cx="35" cy="35" r="18" fill="#99f6e4" />
+                    <text x="35" y="40" font-size="8" font-weight="bold" fill="#0f766e" text-anchor="middle">TJUT MEUTIA</text>
+                    <text x="125" y="22" font-size="12" font-weight="900" fill="#0f766e" text-anchor="end">1k</text>
+                    <rect x="80" y="40" width="45" height="15" rx="2" fill="#14b8a6" opacity="0.8" />
+                    <text x="102.5" y="51" font-size="8" font-weight="bold" fill="white" text-anchor="middle">Rp 1.000</text>
+                </svg>`
+            }
+        ];
+
+        // Edukasi tambahan untuk memicu wawasan baru di halaman skor
+        const edukasiFakta = [
+            "Pahlawan nasional yang diabadikan pada uang kertas Rupiah tahun emisi 2022 dipilih berdasarkan rekomendasi tim ahli dan ketetapan Presiden RI.",
+            "Setiap nominal Rupiah Kertas memiliki ukuran panjang yang berbeda 5mm per pecahan untuk memudahkan tunanetra mengenali nilai uang (blind code).",
+            "Uang Rupiah kertas TE 2022 menggunakan bahan kertas khusus dari serat kapas bermutu tinggi sehingga lebih tahan robek dan sulit dipalsukan.",
+            "Desain ornamen khas daerah Indonesia dan bunga nasional terlukis indah di balik setiap uang kertas Rupiah, melambangkan keanekaragaman budaya nusantara."
+        ];
+
+        // Game State Management
+        let timer = 120;
+        let score = 0;
+        let incorrectGuesses = 0;
+        let timerInterval = null;
+        let selectedHeroId = null;
+        let selectedBanknoteId = null;
+        let matchesFound = []; // Menyimpan id yang sudah berhasil cocok
+        let startTime = null;
+
+        // DOM Elements
+        const screenSplash = document.getElementById('screen-splash');
+        const screenGame = document.getElementById('screen-game');
+        const screenResult = document.getElementById('screen-result');
+        const headerStats = document.getElementById('header-stats');
+
+        const containerHeroes = document.getElementById('container-heroes');
+        const containerBanknotes = document.getElementById('container-banknotes');
+
+        const elHeaderTimer = document.getElementById('header-timer');
+        const elHeaderScore = document.getElementById('header-score');
+        const elGameTimer = document.getElementById('game-timer');
+        const elGameScore = document.getElementById('game-score');
+        const elGameAccuracy = document.getElementById('game-accuracy');
+
+        const elResultTitle = document.getElementById('result-title');
+        const elResultSubtitle = document.getElementById('result-subtitle');
+        const elResultEmoji = document.getElementById('result-emoji');
+        const elResultTime = document.getElementById('result-time');
+        const elResultAccuracy = document.getElementById('result-accuracy');
+        const elResultErrors = document.getElementById('result-errors');
+        const elResultFact = document.getElementById('result-fact');
+        const elResultHeader = document.getElementById('result-header');
+
+        const btnStart = document.getElementById('btn-start');
+        const btnReplay = document.getElementById('btn-replay');
+        const btnShare = document.getElementById('btn-share');
+
+        // Initial Initialization
+        btnStart.addEventListener('click', startGame);
+        btnReplay.addEventListener('click', startGame);
+        btnShare.addEventListener('click', copyScore);
+
+        // Utility: Shuffling Array (Fisher-Yates)
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex !== 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        // Start Game
+        function startGame() {
+            AudioSynth.playClick();
+            
+            // Reset States
+            timer = 120;
+            score = 0;
+            incorrectGuesses = 0;
+            selectedHeroId = null;
+            selectedBanknoteId = null;
+            matchesFound = [];
+            startTime = new Date();
+
+            // UI Resets
+            elGameTimer.textContent = `${timer}s`;
+            elHeaderTimer.textContent = `${timer}s`;
+            elGameScore.innerHTML = `0 <span class="text-sm text-slate-400 font-normal">/ 7</span>`;
+            elHeaderScore.textContent = `0/7`;
+            elGameAccuracy.textContent = '100%';
+
+            // Transition Screens
+            screenSplash.classList.add('hidden');
+            screenResult.classList.add('hidden');
+            screenGame.classList.remove('hidden');
+            headerStats.classList.remove('hidden');
+
+            // Render Board Elements
+            buildBoard();
+
+            // Clear existing intervals
+            if (timerInterval) clearInterval(timerInterval);
+
+            // Start Countdown Timer
+            timerInterval = setInterval(() => {
+                timer--;
+                elGameTimer.textContent = `${timer}s`;
+                elHeaderTimer.textContent = `${timer}s`;
+
+                // Warning effect when time is low
+                if (timer <= 15) {
+                    elGameTimer.classList.add('animate-pulse');
+                    elGameTimer.classList.remove('text-indonesia-red');
+                    elGameTimer.classList.add('text-red-600', 'scale-110');
+                } else {
+                    elGameTimer.classList.remove('animate-pulse', 'scale-110');
+                    elGameTimer.classList.add('text-indonesia-red');
+                }
+
+                if (timer <= 0) {
+                    endGame(false);
+                }
+            }, 1000);
+        }
+
+        // Build Board by Shuffling and Rendering Cards
+        function buildBoard() {
+            // Create independent copies to shuffle separately
+            const heroesList = shuffle([...gameData]);
+            const banknotesList = shuffle([...gameData]);
+
+            containerHeroes.innerHTML = '';
+            containerBanknotes.innerHTML = '';
+
+            // Inject Heroes Grid
+            heroesList.forEach(item => {
+                const card = document.createElement('div');
+                card.id = `hero-${item.id}`;
+                card.className = `hero-card flex items-center p-3 border-2 border-slate-200 bg-white rounded-2xl cursor-pointer hover:border-indonesia-red/50 hover:shadow-md transition-all duration-300 relative overflow-hidden select-none`;
+                card.dataset.id = item.id;
+                
+                // Card Inner Structure
+                card.innerHTML = `
+                    <div class="mr-3 shrink-0 relative">
+                        ${item.heroSvg}
+                        <!-- Checkmark Indicator -->
+                        <div class="success-check absolute -top-1 -right-1 bg-green-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-[10px] border border-white opacity-0 transform scale-0 transition-all duration-300">✓</div>
+                    </div>
+                    <div class="flex-grow pr-4">
+                        <h4 class="font-extrabold text-xs md:text-sm text-indonesia-slate tracking-tight leading-tight">${item.heroName}</h4>
+                        <p class="text-[9px] md:text-[10px] text-slate-500 mt-0.5 leading-snug">${item.heroDesc}</p>
+                    </div>
+                `;
+
+                // Add Event Listeners for mobile/desktop
+                card.addEventListener('click', () => handleHeroSelection(item.id, card));
+                containerHeroes.appendChild(card);
+            });
+
+            // Inject Banknotes Grid
+            banknotesList.forEach(item => {
+                const card = document.createElement('div');
+                card.id = `banknote-${item.id}`;
+                card.className = `banknote-card flex items-center p-3 border-2 border-slate-200 bg-white rounded-2xl cursor-pointer hover:border-indonesia-red/50 hover:shadow-md transition-all duration-300 relative overflow-hidden select-none`;
+                card.dataset.id = item.id;
+
+                // Card Inner Structure (Beautiful SVG Mini-Banknote on Left, nominal description on right)
+                card.innerHTML = `
+                    <div class="w-24 h-12 md:w-28 md:h-14 mr-3 shrink-0 relative">
+                        ${item.banknoteSvg}
+                        <!-- Checkmark Indicator -->
+                        <div class="success-check absolute -top-1 -right-1 bg-green-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-[10px] border border-white opacity-0 transform scale-0 transition-all duration-300">✓</div>
+                    </div>
+                    <div class="flex-grow">
+                        <h4 class="font-extrabold text-xs md:text-base text-indonesia-slate tracking-tight leading-none">${item.nominal}</h4>
+                        <p class="text-[9px] md:text-[10px] text-slate-500 mt-1 leading-none">${item.nominalDesc}</p>
+                    </div>
+                `;
+
+                // Add Event Listeners for mobile/desktop
+                card.addEventListener('click', () => handleBanknoteSelection(item.id, card));
+                containerBanknotes.appendChild(card);
+            });
+        }
+
+        // Selection Action: Hero
+        function handleHeroSelection(id, cardElement) {
+            if (matchesFound.includes(id)) return; // Sudah cocok, abaikan
+
+            AudioSynth.playClick();
+
+            // Hapus seleksi sebelumnya dari semua kartu pahlawan
+            document.querySelectorAll('.hero-card').forEach(el => {
+                if (!matchesFound.includes(parseInt(el.dataset.id))) {
+                    el.classList.remove('border-indonesia-gold', 'bg-amber-50/50', 'ring-2', 'ring-indonesia-gold');
+                    el.classList.add('border-slate-200', 'bg-white');
+                }
+            });
+
+            if (selectedHeroId === id) {
+                // Batalkan seleksi jika diklik ulang
+                selectedHeroId = null;
+            } else {
+                // Aktifkan seleksi pahlawan
+                selectedHeroId = id;
+                cardElement.classList.remove('border-slate-200', 'bg-white');
+                cardElement.classList.add('border-indonesia-gold', 'bg-amber-50/50', 'ring-2', 'ring-indonesia-gold');
+                
+                // Cek langsung jika pecahan uang juga sudah dipilih
+                checkMatchingPairs();
+            }
+        }
+
+        // Selection Action: Banknote
+        function handleBanknoteSelection(id, cardElement) {
+            if (matchesFound.includes(id)) return; // Sudah cocok, abaikan
+
+            AudioSynth.playClick();
+
+            // Hapus seleksi sebelumnya dari semua kartu uang kertas
+            document.querySelectorAll('.banknote-card').forEach(el => {
+                if (!matchesFound.includes(parseInt(el.dataset.id))) {
+                    el.classList.remove('border-indonesia-gold', 'bg-amber-50/50', 'ring-2', 'ring-indonesia-gold');
+                    el.classList.add('border-slate-200', 'bg-white');
+                }
+            });
+
+            if (selectedBanknoteId === id) {
+                // Batalkan seleksi jika diklik ulang
+                selectedBanknoteId = null;
+            } else {
+                // Aktifkan seleksi pecahan uang
+                selectedBanknoteId = id;
+                cardElement.classList.remove('border-slate-200', 'bg-white');
+                cardElement.classList.add('border-indonesia-gold', 'bg-amber-50/50', 'ring-2', 'ring-indonesia-gold');
+                
+                // Cek langsung jika pahlawan juga sudah dipilih
+                checkMatchingPairs();
+            }
+        }
+
+        // Check Match Algorithm
+        function checkMatchingPairs() {
+            if (selectedHeroId !== null && selectedBanknoteId !== null) {
+                const heroCard = document.getElementById(`hero-${selectedHeroId}`);
+                const banknoteCard = document.getElementById(`banknote-${selectedBanknoteId}`);
+
+                if (selectedHeroId === selectedBanknoteId) {
+                    // JAWABAN BENAR!
+                    const matchedId = selectedHeroId;
+                    matchesFound.push(matchedId);
+                    score++;
+
+                    // Play success sound
+                    AudioSynth.playSuccess();
+
+                    // Update UI stats
+                    updateStats();
+
+                    // Success styling transitions
+                    [heroCard, banknoteCard].forEach(card => {
+                        card.classList.remove('border-indonesia-gold', 'bg-amber-50/50', 'ring-2', 'ring-indonesia-gold', 'hover:border-indonesia-red/50', 'hover:shadow-md');
+                        card.classList.add('border-green-500', 'bg-green-50', 'success-animation');
+                        
+                        // Show checkmark
+                        const check = card.querySelector('.success-check');
+                        if (check) {
+                            check.classList.remove('opacity-0', 'scale-0');
+                            check.classList.add('opacity-100', 'scale-100');
+                        }
+                    });
+
+                    // Lock selection states
+                    selectedHeroId = null;
+                    selectedBanknoteId = null;
+
+                    // Trigger confetti burst on success match
+                    triggerIndividualConfetti();
+
+                    // Check if game complete
+                    if (score === gameData.length) {
+                        setTimeout(() => endGame(true), 600);
+                    }
+
+                } else {
+                    // JAWABAN SALAH!
+                    incorrectGuesses++;
+                    updateStats();
+
+                    // Play fail sound
+                    AudioSynth.playFail();
+
+                    // Fail styling transitions
+                    [heroCard, banknoteCard].forEach(card => {
+                        card.classList.remove('border-indonesia-gold', 'bg-amber-50/50', 'ring-2', 'ring-indonesia-gold');
+                        card.classList.add('border-red-500', 'bg-red-50', 'shake-animation');
+                    });
+
+                    // Remove shake & reset status after animation finishes
+                    setTimeout(() => {
+                        [heroCard, banknoteCard].forEach(card => {
+                            if (card) {
+                                card.classList.remove('shake-animation', 'border-red-500', 'bg-red-50');
+                                card.classList.add('border-slate-200', 'bg-white');
+                            }
+                        });
+                        // Reset selections
+                        selectedHeroId = null;
+                        selectedBanknoteId = null;
+                    }, 400);
+                }
+            }
+        }
+
+        // Update Score, accuracy, dll.
+        function updateStats() {
+            const totalAttempts = score + incorrectGuesses;
+            const accuracy = totalAttempts > 0 ? Math.round((score / totalAttempts) * 100) : 100;
+
+            elGameScore.innerHTML = `${score} <span class="text-sm text-slate-400 font-normal">/ 7</span>`;
+            elHeaderScore.textContent = `${score}/7`;
+            elGameAccuracy.textContent = `${accuracy}%`;
+        }
+
+        // End Game Function (Victory or Loss)
+        function endGame(isVictory) {
+            clearInterval(timerInterval);
+
+            // Hide Game Screen
+            screenGame.classList.add('hidden');
+            headerStats.classList.add('hidden');
+            screenResult.classList.remove('hidden');
+
+            const totalAttempts = score + incorrectGuesses;
+            const accuracy = totalAttempts > 0 ? Math.round((score / totalAttempts) * 100) : 100;
+            const timeTaken = 120 - timer;
+
+            // Generate random educational fact
+            const randomFact = edukasiFakta[Math.floor(Math.random() * edukasiFakta.length)];
+            elResultFact.textContent = randomFact;
+
+            if (isVictory) {
+                // Victory Panel Setup
+                AudioSynth.playVictory();
+                elResultHeader.className = "p-8 text-center text-white relative bg-gradient-to-r from-green-600 to-emerald-700 border-b-4 border-indonesia-gold";
+                elResultTitle.textContent = "LUAR BIASA!";
+                elResultSubtitle.textContent = "Kamu adalah Patriot Rupiah Sejati!";
+                elResultEmoji.textContent = "🏆";
+                
+                // Show celebration confetti loop
+                triggerVictoryConfetti();
+            } else {
+                // Loss Panel Setup (Timeout)
+                AudioSynth.playLoss();
+                elResultHeader.className = "p-8 text-center text-white relative bg-gradient-to-r from-red-600 to-indonesia-darkred border-b-4 border-slate-700";
+                elResultTitle.textContent = "WAKTU HABIS!";
+                elResultSubtitle.textContent = "Ayo terus latih wawasan kebangsaanmu!";
+                elResultEmoji.textContent = "⏰";
+            }
+
+            // Bind Stats to result screen
+            elResultTime.textContent = `${timeTaken} Detik`;
+            elResultAccuracy.textContent = `${accuracy}%`;
+            elResultErrors.textContent = `${incorrectGuesses} Kali`;
+        }
+
+        // Toast Notification System
+        function showToast(icon, message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-icon').textContent = icon;
+            document.getElementById('toast-text').textContent = message;
+
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        // Clipboard Copy Action for Share Results
+        function copyScore() {
+            const totalAttempts = score + incorrectGuesses;
+            const accuracy = totalAttempts > 0 ? Math.round((score / totalAttempts) * 100) : 100;
+            const timeTaken = 120 - timer;
+            
+            const shareText = `🇲🇨 Saya telah menyelesaikan Game Edukasi "Pahlawan & Rupiah Kertas TE 2022"!\n🎯 Skor: ${score}/7\n⏳ Waktu: ${timeTaken} Detik\n⭐ Akurasi: ${accuracy}%\nMari kenali pahlawan dan rupiah kita!`;
+            
+            // Safe Clipboard Copy (Iframe Guard)
+            const tempInput = document.createElement("textarea");
+            tempInput.value = shareText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+
+            showToast('📋', 'Skor berhasil disalin ke papan klip!');
+        }
+
+        /* LIGHTWEIGHT CANVAS CONFETTI SYSTEM */
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let confetti = [];
+        let animationFrameId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class ConfettiParticle {
+            constructor(x, y, isBurst = false) {
+                this.x = x;
+                this.y = y;
+                this.size = Math.random() * 8 + 4;
+                this.color = ['#E01E2E', '#FFFFFF', '#FFD700', '#2563eb', '#16a34a'][Math.floor(Math.random() * 5)];
+                
+                if (isBurst) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 8 + 3;
+                    this.vx = Math.cos(angle) * speed;
+                    this.vy = Math.sin(angle) * speed;
+                } else {
+                    this.vx = Math.random() * 4 - 2;
+                    this.vy = Math.random() * 3 + 2;
+                }
+                
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = Math.random() * 5 - 2.5;
+                this.opacity = 1;
+                this.fade = Math.random() * 0.015 + 0.005;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += 0.1; // gravity
+                this.rotation += this.rotationSpeed;
+                this.opacity -= this.fade;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate((this.rotation * Math.PI) / 180);
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = this.opacity;
+                ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size);
+                ctx.restore();
+            }
+        }
+
+        function triggerIndividualConfetti() {
+            // Burst on the screen center or active card
+            for (let i = 0; i < 30; i++) {
+                confetti.push(new ConfettiParticle(window.innerWidth / 2, window.innerHeight / 3, true));
+            }
+            startConfettiLoop();
+        }
+
+        function triggerVictoryConfetti() {
+            // Constant stream of celebratory falling confetti
+            const interval = setInterval(() => {
+                if (screenResult.classList.contains('hidden')) {
+                    clearInterval(interval);
+                    return;
+                }
+                for (let i = 0; i < 5; i++) {
+                    confetti.push(new ConfettiParticle(Math.random() * window.innerWidth, -10));
+                }
+            }, 100);
+            startConfettiLoop();
+        }
+
+        function startConfettiLoop() {
+            if (animationFrameId) return;
+            function run() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                confetti = confetti.filter(p => p.opacity > 0);
+                confetti.forEach(p => {
+                    p.update();
+                    p.draw();
+                });
+                if (confetti.length > 0) {
+                    animationFrameId = requestAnimationFrame(run);
+                } else {
+                    animationFrameId = null;
+                }
+            }
+            run();
+        }
+    </script>
+</body>
+</html>
